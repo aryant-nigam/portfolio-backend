@@ -1,0 +1,73 @@
+[
+  {
+    "institution": "Lovely Professional University",
+    "degree": "B-Tech",
+    "field": "Computer Science and Engineering",
+    "start_date": "Jul 2019",
+    "end_date": "Jun 2023",
+    "location": "Punjab, India",
+    "cgpa": "8.93",
+    "highlights": [
+      "Studied core computer science subjects including data structures, algorithms, operating systems, DBMS, and software engineering.",
+      "Worked extensively on Android and Flutter application development projects during academic coursework and self-learning.",
+      "Explored frontend development concepts using React and component-based UI development.",
+      "Built strong problem-solving and software design foundations through engineering coursework and practical projects."
+    ],
+    "skills": [
+      "Java",
+      "Android Development",
+      "Flutter",
+      "React",
+      "Data Structures",
+      "Algorithms",
+      "DBMS",
+      "Operating Systems",
+      "Software Engineering"
+    ]
+  },
+  {
+    "institution": "Children's Academy",
+    "degree": "XII - CBSE",
+    "field": "Science",
+    "start_date": "Mar 2018",
+    "end_date": "May 2019",
+    "location": "Lakhimpur Kheri, India",
+    "cgpa": "9.06",
+    "highlights": [
+      "Studied Physics, Chemistry, Mathematics, and Computer Science.",
+      "Developed strong analytical, quantitative, and logical reasoning skills.",
+      "Built a solid academic foundation for engineering and software development."
+    ],
+    "skills": [
+      "Mathematics",
+      "Physics",
+      "Chemistry",
+      "Computer Science",
+      "Analytical Thinking"
+    ]
+  },
+  {
+    "institution": "Children's Academy",
+    "degree": "X - CBSE",
+    "field": "General",
+    "start_date": "Mar 2016",
+    "end_date": "May 2017",
+    "location": "Lakhimpur Kheri, India",
+    "cgpa": "9.04",
+    "highlights": [
+      "Studied a broad academic curriculum including English, Hindi, Mathematics, Science, Social Studies, and Arts.",
+      "Developed communication, analytical, and problem-solving abilities through multidisciplinary learning.",
+      "Built early curiosity toward computers, technology, and engineering concepts."
+    ],
+    "skills": [
+      "Mathematics",
+      "Science",
+      "English",
+      "Hindi",
+      "Social Studies",
+      "Arts",
+      "Logical Reasoning",
+      "Communication Skills"
+    ]
+  }
+]
