@@ -66,7 +66,7 @@
     "organisation": "Formulo",
     "role": "Senior Full-stack Web Developer",
     "start_date": "Feb 2026",
-    "end_date": "Present",
+    "end_date": "Jun 2026",
     "bullets": [
       "• Led end-to-end full-stack development for core product features using Vue.js, Flask, React, and AWS services.",
       "• Designed and integrated Shopify GraphQL APIs with internal backend systems for workflow automation and data synchronization.",
@@ -88,6 +88,29 @@
       "JWT",
       "Python",
       "Antigravity"
+    ]
+  },
+  {
+    "organisation": "Sparkmile pvt. ltd.",
+    "role": "Full Stack Developer",
+    "start_date": "Jun 2026",
+    "end_date": "Present",
+    "bullets": [
+      "• Building a full-stack insurance platform using Next.js, FastAPI, PostgreSQL, and SQL.",
+      "• Integrating CI InsuranceKit APIs to enable end-to-end insurance workflows.",
+      "• Designing and developing frontend and backend features from scratch, including API development and database design.",
+      "• Collaborating on application architecture, scalable backend services, and production-ready deployments."
+    ],
+    "skills": [
+      "Next.js",
+      "FastAPI",
+      "PostgreSQL",
+      "SQL",
+      "REST APIs",
+      "API Integration",
+      "Full-Stack Development",
+      "Database Design",
+      "Mentoring"
     ]
   }
 ]
