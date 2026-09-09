@@ -76,7 +76,7 @@ class PortfolioRAG:
             type_adapter = TypeAdapter(list[model])
             self.validated_data_list[collection_name] = type_adapter.validate_python(content)
             
-    def build_vector_store(self):
+    def build_vector_store(self, auto_retry: bool = True):
         for collection_name, validated_list in self.validated_data_list.items():
             vector_store = Chroma(
                 embedding_function=self.embedding_model,
@@ -91,7 +91,13 @@ class PortfolioRAG:
                 try:
                     vector_store.add_texts(texts=texts, metadatas=metadatas)
                 except Exception as e:
-                    print(f"Warning: Could not populate embeddings for '{collection_name}': {e}")
+                    err_msg = str(e)
+                    if "dimension" in err_msg and auto_retry:
+                        print(f"Dimension mismatch detected in '{collection_name}' ({err_msg}). Rebuilding vector stores...")
+                        self.init_rag_system(force_rebuild=True)
+                        return
+                    else:
+                        print(f"Warning: Could not populate embeddings for '{collection_name}': {e}")
                 
             self.vector_stores[collection_name] = vector_store
 
@@ -115,12 +121,11 @@ class PortfolioRAG:
                         print("Vector store directory wiped successfully.")
                     except Exception as e:
                         print(f"Warning: Could not fully delete vector_stores directory: {e}")
-                        print("Ensure no other processes (like Jupyter or a running server) are locking the files.")
 
             # 4. Restart the pipeline
             self.fetch_documents()
             self.validate_data()
-            self.build_vector_store()
+            self.build_vector_store(auto_retry=not force_rebuild)
 
     
     def retrieve_documents(self, data):

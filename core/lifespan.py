@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
 
     logger.info("Initializing RAG system...")
     app.state.rag = PortfolioRAG()
-    await asyncio.to_thread(app.state.rag.init_rag_system)
+    await asyncio.to_thread(app.state.rag.init_rag_system, force_rebuild=True)
 
     from services.rag_service import RAGService
     app.state.rag_service = RAGService(rag=app.state.rag, redis_client=app.state.redis)
