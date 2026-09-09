@@ -58,6 +58,18 @@ class TestRAGEndpoints(unittest.TestCase):
         self.assertIn("text/event-stream", response.headers.get("content-type", ""))
         print("Streaming endpoint returned event-stream successfully.")
 
+    def test_05_direct_query(self):
+        response = self.client.post(
+            "/v1/pr-bot/query",
+            json={"query": "What skills do you have?"}
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn("query", data)
+        self.assertIn("answer", data)
+        self.assertIn("execution_time_ms", data)
+        print("Direct Query Response:", data)
+
 
 if __name__ == "__main__":
     unittest.main()

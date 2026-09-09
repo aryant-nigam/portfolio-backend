@@ -30,6 +30,12 @@ async def health_check(request: Request):
     return await service.get_health_status()
 
 
+@router.post("/query", response_model=QueryResponse)
+async def query_portfolio(request: Request, body: QueryRequest):
+    """Executes a direct non-blocking RAG query and returns the answer with metadata."""
+    service = get_rag_service(request)
+    return await service.execute_query_async(body.query)
+
 
 @router.post("/stream")
 async def stream_portfolio_query(request: Request, body: QueryRequest):

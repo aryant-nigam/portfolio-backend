@@ -131,16 +131,24 @@ class PortfolioRAG:
     
     def retrieve_documents(self, data):
         query = data["query"]
-        weights = data["weights"]
+        plan: RetrievalWeights = data["weights"]
 
         docs = []
 
-        weight_map = weights.model_dump()
+        weight_map = {
+            "education": plan.education,
+            "experience": plan.experience,
+            "skills": plan.skills,
+            "projects": plan.projects,
+            "recommendations": plan.recommendations
+        }
         print(f"Retrieval weights: {weight_map}")
+        print(f"Planner reasoning: {getattr(plan, 'overall_reasoning', '')}")
+        print(f"Section intents: {getattr(plan, 'section_intents', {})}")
 
         for collection_name, weight in weight_map.items():
 
-            if weight <= 0:
+            if weight < 0.15:
                 continue
 
             retrieval_k = max(1, int(weight * 10))
@@ -171,9 +179,20 @@ class PortfolioRAG:
             for doc in unique_docs
         ])
 
+        intents_list = []
+        section_intents_dict = getattr(plan, "section_intents", {})
+        if isinstance(section_intents_dict, dict):
+            for sec, intent in section_intents_dict.items():
+                w = weight_map.get(sec, 0)
+                if w >= 0.15:
+                    intents_list.append(f"- {sec.upper()} (Weight {w}): {intent}")
+        intents_str = "\n".join(intents_list) if intents_list else "Extract relevant details matching the query."
+
         return {
             "query": query,
-            "context": context
+            "context": context,
+            "reasoning": getattr(plan, "overall_reasoning", "Analyze query intent and extract relevant technical context."),
+            "section_intents": intents_str
         }
 
     def query_portfolio(self, query: str, k: int = 15):
@@ -195,6 +214,8 @@ class PortfolioRAG:
             | RunnableLambda(lambda x: {
                 "context": x["context"],
                 "query": x["query"],
+                "reasoning": x.get("reasoning", ""),
+                "section_intents": x.get("section_intents", ""),
                 "current_date": datetime.now().strftime("%B %Y")
             })
             | system_prompt_for_user_query 
@@ -228,6 +249,8 @@ class PortfolioRAG:
         formatted_prompt = system_prompt_for_user_query.format(
             context=retrieved_data["context"],
             query=retrieved_data["query"],
+            reasoning=retrieved_data.get("reasoning", ""),
+            section_intents=retrieved_data.get("section_intents", ""),
             current_date=datetime.now().strftime("%B %Y")
         )
 
