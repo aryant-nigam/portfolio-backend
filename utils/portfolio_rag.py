@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 import json
 import asyncio
 import os
+from datetime import datetime
 from pydantic import TypeAdapter
 from schemas.retrieval_weight_schema import RetrievalWeights
 from schemas.education_schema import Education
@@ -51,8 +52,8 @@ class PortfolioRAG:
         
         self.chat_model = ChatOpenAI(
             model_name="gpt-4o-mini",
-            temperature=0.65,
-            max_tokens=256,
+            temperature=0.1,
+            max_tokens=512,
             api_key=api_key
         )
     
@@ -188,7 +189,17 @@ class PortfolioRAG:
             weights=planner_chain
         )
         
-        portfolio_query_chain = planner_stage | RunnableLambda(lambda x: self.retrieve_documents(x)) | system_prompt_for_user_query | self.chat_model
+        portfolio_query_chain = (
+            planner_stage 
+            | RunnableLambda(lambda x: self.retrieve_documents(x)) 
+            | RunnableLambda(lambda x: {
+                "context": x["context"],
+                "query": x["query"],
+                "current_date": datetime.now().strftime("%B %Y")
+            })
+            | system_prompt_for_user_query 
+            | self.chat_model
+        )
         response = portfolio_query_chain.invoke(query)
         return response.content
 
@@ -216,7 +227,8 @@ class PortfolioRAG:
 
         formatted_prompt = system_prompt_for_user_query.format(
             context=retrieved_data["context"],
-            query=retrieved_data["query"]
+            query=retrieved_data["query"],
+            current_date=datetime.now().strftime("%B %Y")
         )
 
         async for chunk in self.chat_model.astream(formatted_prompt):
