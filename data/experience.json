@@ -59,7 +59,8 @@
       "Vite SSR",
       "PurgeCSS",
       "Zoho CRM",
-      "Shopify"
+      "Shopify",
+      "Python"
     ]
   },
   {
@@ -104,6 +105,7 @@
     "skills": [
       "Next.js",
       "FastAPI",
+      "Python",
       "PostgreSQL",
       "SQL",
       "REST APIs",

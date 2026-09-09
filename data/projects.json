@@ -1,5 +1,19 @@
 [
   {
+    "title": "Sparkle Agentic AI",
+    "description": "An agentic AI solution enabling brokers to perform business actions efficiently using natural language commands. Built a secure natural language-to-SQL workflow with RBAC-protected data, domain-specific agents, and automated dashboards and insights.",
+    "stack": "LangChain, GPT-o-mini, Qwen3.8-27B, SQLAlchemy, Hugging Face",
+    "tags": [
+      "AI",
+      "Agentic AI",
+      "LangChain",
+      "LLM",
+      "Automation"
+    ],
+    "previewLink": "",
+    "sourceLink": "https://github.com/aryant-nigam/sparkle"
+  },
+  {
     "title": "AI Customer Feedback Analyzer",
     "description": "Built an AI-powered workflow using LangChain and OpenAI GPT-4o to analyze customer feedback. The system detects sentiment, generates concise summaries, crafts tailored responses automatically, uses structured outputs with Pydantic, and implements conditional branching within the AI pipeline for reliable LLM workflows.",
     "stack": "Python, LangChain, OpenAI GPT-4o, Pydantic",
