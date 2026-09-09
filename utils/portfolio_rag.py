@@ -1,10 +1,12 @@
-from langchain_huggingface import HuggingFaceEmbeddings, ChatHuggingFace, HuggingFaceEndpoint
+from langchain_openai import OpenAIEmbeddings, ChatOpenAI
 from langchain_chroma import Chroma
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.prompts import PromptTemplate
 from langchain_core.runnables import RunnableParallel, RunnablePassthrough, RunnableLambda
 from dotenv import load_dotenv
 import json
+import asyncio
+import os
 from pydantic import TypeAdapter
 from schemas.retrieval_weight_schema import RetrievalWeights
 from schemas.education_schema import Education
@@ -14,6 +16,7 @@ from schemas.project_schema import Project
 from schemas.recommendation_schema import Recommendation
 from schemas.retrieval_weight_schema import RetrievalWeights
 from utils.prompts import retrieval_weight_assignment_prompt_gen, system_prompt_for_user_query
+from core.settings import Settings
 from pathlib import Path
 import shutil
 
@@ -32,24 +35,26 @@ class PortfolioRAG:
             {"collection_name": "recommendations", "model": Recommendation, "file_path": self.BASE_DIR / "../data/recommendations.json"},
         ]
         
-       
         self.json_documents = {}
         self.validated_data_list = {}
         self.vector_stores = {}
       
-        
-        self.embedding_model = HuggingFaceEmbeddings(
-            model_name="sentence-transformers/all-MiniLM-L6-v2",
-            cache_folder=str(self.BASE_DIR / "../models/sentence-transformers-all-MiniLM-L6-v2")
+        settings = Settings()
+        api_key = settings.OPENAI_API_KEY or os.getenv("OPENAI_API_KEY", "")
+        if not api_key:
+            api_key = "placeholder-openai-api-key"
+
+        self.embedding_model = OpenAIEmbeddings(
+            model="text-embedding-3-small",
+            api_key=api_key
         )
         
-        self.llm = HuggingFaceEndpoint(
-            repo_id="Qwen/Qwen2.5-7B-Instruct", 
-            task="text-generation",
+        self.chat_model = ChatOpenAI(
+            model_name="gpt-4o-mini",
             temperature=0.65,
-            max_new_tokens=256,
+            max_tokens=256,
+            api_key=api_key
         )
-        self.chat_model = ChatHuggingFace(llm=self.llm)
     
     def fetch_documents(self):
         for doc in self.documents:
@@ -79,12 +84,14 @@ class PortfolioRAG:
                 collection_name=collection_name
             )
             
-        
             texts = [item.to_text() for item in validated_list]
             metadatas = [item.get_metadata() for item in validated_list]
             
             if texts:
-                vector_store.add_texts(texts=texts, metadatas=metadatas)
+                try:
+                    vector_store.add_texts(texts=texts, metadatas=metadatas)
+                except Exception as e:
+                    print(f"Warning: Could not populate embeddings for '{collection_name}': {e}")
                 
             self.vector_stores[collection_name] = vector_store
 
@@ -179,6 +186,39 @@ class PortfolioRAG:
         portfolio_query_chain = planner_stage | RunnableLambda(lambda x: self.retrieve_documents(x)) | system_prompt_for_user_query | self.chat_model
         response = portfolio_query_chain.invoke(query)
         return response.content
+
+    async def aquery_portfolio(self, query: str, k: int = 15) -> str:
+        """Asynchronously queries the portfolio RAG system without blocking the event loop."""
+        return await asyncio.to_thread(self.query_portfolio, query, k)
+
+    async def astream_query_portfolio(self, query: str):
+        """Asynchronously streams generated RAG response tokens."""
+        parser = PydanticOutputParser(
+            pydantic_object=RetrievalWeights
+        )
+        retrieval_weight_assignment_prompt = retrieval_weight_assignment_prompt_gen(
+            format_instructions=parser.get_format_instructions()
+        )
+        planner_chain = retrieval_weight_assignment_prompt | self.chat_model | parser
+
+        planner_stage = RunnableParallel(
+            query=RunnablePassthrough(),
+            weights=planner_chain
+        )
+
+        planned_data = await asyncio.to_thread(planner_stage.invoke, query)
+        retrieved_data = await asyncio.to_thread(self.retrieve_documents, planned_data)
+
+        formatted_prompt = system_prompt_for_user_query.format(
+            context=retrieved_data["context"],
+            query=retrieved_data["query"]
+        )
+
+        async for chunk in self.chat_model.astream(formatted_prompt):
+            content = chunk.content if hasattr(chunk, "content") else str(chunk)
+            if content:
+                yield content
+
     
 if __name__ == "__main__":
     rag = PortfolioRAG()
